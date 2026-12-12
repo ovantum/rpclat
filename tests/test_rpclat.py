@@ -46,6 +46,11 @@ class ParseEndpointsTest(unittest.TestCase):
         with self.assertRaises(ProbeError):
             parse_endpoints(path)
 
+    def test_three_fields_rejected(self):
+        path = self.write('a b http://127.0.0.1:1\n')
+        with self.assertRaises(ProbeError):
+            parse_endpoints(path)
+
     def test_empty_file_rejected(self):
         with self.assertRaises(ProbeError):
             parse_endpoints(self.write('\n'))
@@ -72,6 +77,13 @@ class StatsTest(unittest.TestCase):
         report.samples = [Sample(ok=False, latency_ms=9.0, error='timeout')]
         self.assertEqual(report.latencies, [])
         self.assertEqual(summarize([report])['endpoints'][0]['ok'], 0)
+
+    def test_all_failed_has_no_best_block(self):
+        report = Report(endpoint=Endpoint(name='down', url='http://down.local'))
+        report.samples = [Sample(ok=False, latency_ms=12.0, error='boom')]
+        summary = summarize([report])
+        self.assertIsNone(summary['best_block'])
+        self.assertIsNone(summary['endpoints'][0]['lag'])
 
 
 class CliTest(unittest.TestCase):
