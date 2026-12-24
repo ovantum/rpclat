@@ -43,6 +43,7 @@ and `--history` to print the last five stored runs.
 - Only `eth_blockNumber` is queried, so the numbers say nothing about
   `eth_call` or log queries.
 - Latency is measured from this machine, not from a neutral vantage point.
+- The first sample of a run includes the TLS handshake, so it is often slower.
 - No retries: one slow response is one slow sample.
 
 ## Tests
